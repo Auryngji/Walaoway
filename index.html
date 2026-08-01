@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WALAOWAY</title>
+<meta name="description" content="Live Rapid Bus positions for Klang Valley and Penang: pick a route, see its stops, and watch its buses move.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Walaoway">
+<meta property="og:description" content="Live Rapid Bus positions for Klang Valley and Penang: pick a route, see its stops, and watch its buses move.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+
+<!-- No webfont. The type is the system's own — see --sys in css/tokens.css?v=1 —
+     which is one origin fewer to reach for and nothing to wait for on a cold
+     load. -->
+
+<link href="vendor/maplibre-gl.css" rel="stylesheet">
+<link href="css/tokens.css?v=1" rel="stylesheet">
+<link href="css/base.css" rel="stylesheet">
+<link href="css/map.css?v=attrib-panel" rel="stylesheet">
+<link href="css/console.css?v=head-cap" rel="stylesheet">
+<link href="css/hud.css?v=round-hud" rel="stylesheet">
+<link href="css/splash.css?v=ping-lockup" rel="stylesheet">
+
+<script defer src="vendor/maplibre-gl.js"></script>
+</head>
+
+<body>
+<noscript>
+  <p style="margin: 40vh 24px 0; text-align: center; color: #c9ced3;
+            font-family: system-ui, sans-serif;">
+    Walaoway needs JavaScript to draw the map and the buses.
+  </p>
+</noscript>
+
+<!-- The signature. The W draws itself from its first point, the stroke
+     lands on the ring, the ring pulses once, the name arrives a letter at a
+     time — then the whole sheet fades into the live map. css/splash.css is
+     the timeline; js/main.js removes this node when the exit ends. -->
+<div id="splash" aria-hidden="true">
+  <svg class="mark" viewBox="6 20 96 64" aria-hidden="true">
+    <polyline points="16,32 34,72 52,36 70,72 88,32"
+              fill="none" stroke="var(--route)" stroke-width="10"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="ring" cx="88" cy="32" r="11.5" fill="none"
+            stroke="var(--route)" stroke-width="2"/>
+    <circle class="echo" cx="88" cy="32" r="11.5" fill="none"
+            stroke="var(--route)" stroke-width="2"/>
+  </svg>
+  <div class="word"
+    ><span>w</span><span>a</span><span>l</span><span>a</span><span class="o">o</span><span>w</span><span>a</span><span>y</span
+  ></div>
+</div>
+
+<div id="map"></div>
+
+<!-- The brand and the search float over the map rather than living in the
+     panel: on a phone the sheet below holds only answers, and this bar is
+     the one question the app asks. -->
+<header id="top">
+  <!-- The lockup itself, not a redrawing of it: the sprite is where the
+       brand's colours live, and a copy here would drift the way one already
+       did. -->
+  <h1 class="brand">
+    <img class="logo" src="assets/logo-lockup.svg" alt="Walaoway">
+  </h1>
+
+  <form class="editor" id="ed-bus" role="search">
+    <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
+    </svg>
+    <label class="visually-hidden" for="q-bus">Bus number</label>
+    <input id="q-bus" type="search" placeholder="Bus number"
+           autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="clear off" type="button" aria-label="Clear">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
+      </svg>
+    </button>
+  </form>
+</header>
+
+<div id="console">
+  <button id="grip" aria-controls="console" aria-expanded="false"
+          aria-label="Expand the bus panel"><span></span></button>
+
+  <!-- Which place these buses are in. One line rather than a row of chips:
+       it is answered from the map on the way in, so it is a statement with
+       a way out of it, not a question. js/ui/transit.js fills it. -->
+  <div id="bus-head">
+    <p id="bus-where"><span id="bus-place"></span><button id="bus-change" type="button"></button></p>
+  </div>
+
+  <div id="bus-list" class="scroller"></div>
+  <!-- Which network's live data is missing, if any; js/transit.js words it. -->
+  <p id="bus-note" hidden></p>
+
+  <!-- The open route: its coming stops, and the way it is pointing. Filled
+       by js/ui/transit.js; hidden whenever no route is open. -->
+  <section id="route-panel" hidden>
+    <div id="panel-head">
+      <h2 id="panel-title">Next stops</h2>
+    </div>
+    <!-- Said when every time below is the timetable's, not a live bus's. -->
+    <p id="panel-note" hidden></p>
+    <div id="panel-stops" class="scroller"></div>
+    <button id="way-pill" type="button" hidden aria-label="Show the other direction">
+      <span id="way-from"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 8h13M17 8l-3-3M17 8l-3 3M20 16H7M7 16l3-3M7 16l3 3"/>
+      </svg>
+      <span id="way-to"></span>
+    </button>
+  </section>
+
+  <!-- How old the picture is, once it is old enough to be worth saying: the
+       phone is offline, or the server has stopped writing. -->
+  <p id="bus-stale" role="status" hidden></p>
+
+  <!-- Credited for the same reason the map is, in the words the data's licence
+       asks for. The positions are Prasarana's, published by the government,
+       and neither of those is this app. The server sends the same line, so a
+       change of wording there reaches here. -->
+  <p id="bus-credit">
+    <a id="bus-credit-text" href="https://data.gov.my/data-catalogue?q=gtfs"
+       target="_blank" rel="noreferrer">Data: Prasarana via data.gov.my (CC BY 4.0)</a>
+    <span aria-hidden="true">·</span> <a href="privacy.html">Privacy</a>
+  </p>
+
+  <div id="status" role="status" aria-live="polite">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.5" aria-hidden="true">
+      <path d="M21.4 2.6 2.6 9.9l8.2 2.9 2.9 8.2z"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span id="status-text">Finding buses…</span>
+  </div>
+</div>
+
+<div id="hud">
+  <button id="locate" aria-label="Find my location" title="Find my location">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="6.5"/>
+      <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>
+      <path d="M12 1.6v3.2M12 19.2v3.2M1.6 12h3.2M19.2 12h3.2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <button id="globe" aria-label="Malaysia overview" title="Malaysia overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18"/>
+      <path d="M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/>
+    </svg>
+  </button>
+</div>
+
+<script type="module" src="js/main.js?v=signature"></script>
+</body>
+</html>

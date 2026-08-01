@@ -1,0 +1,125 @@
+#map { position: absolute; inset: 0; }
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  font-family: var(--mono) !important;
+  font-size: 9px !important;
+  background: none !important;
+  margin: 0 calc(18px + env(safe-area-inset-right)) var(--hud-lift) 0;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  box-sizing: border-box;
+  width: var(--hud-size);
+  height: var(--hud-size);
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--hud-radius);
+  background: var(--slab) !important;
+  color: var(--amber);
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact::after { display: none; }
+
+.maplibregl-ctrl-attrib-button {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 17px 17px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9ced3' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11.2v5' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='7.7' r='1' fill='%23c9ced3' stroke='none'/%3E%3C/svg%3E");
+}
+.maplibregl-ctrl-attrib.maplibregl-compact:hover { background: var(--slab-lit) !important; }
+.maplibregl-ctrl-attrib-button:hover {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11.2v5' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='7.7' r='1' fill='%23ffffff' stroke='none'/%3E%3C/svg%3E");
+}
+
+.maplibregl-ctrl-attrib-button:focus { box-shadow: none; }
+.maplibregl-ctrl-attrib-button:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: -3px;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact-show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Open, it is a panel, not a big pill: the round radius belongs to the
+     button it grew out of, and half-circle ends on a line of credits read
+     as a lozenge. */
+  border-radius: 12px;
+  width: auto;
+  max-width: calc(
+    100vw - (18px + env(safe-area-inset-right)) - (18px + env(safe-area-inset-left))
+  );
+  height: auto;
+  min-height: var(--hud-size);
+  padding: 0 var(--hud-size);
+}
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner {
+  text-align: center;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--hud-size);
+  height: var(--hud-size);
+}
+.maplibregl-ctrl-attrib a { color: var(--ash) !important; }
+.maplibregl-ctrl-attrib a:hover { color: var(--hot) !important; }
+
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  transform: translateY(calc(-1 * var(--sheet-visible, 0px)));
+}
+@media (max-width: 700px) {
+  .maplibregl-ctrl-bottom-left,
+  .maplibregl-ctrl-bottom-right { transition: transform var(--sheet-glide); }
+  .sheet-placing .maplibregl-ctrl-bottom-left,
+  .sheet-placing .maplibregl-ctrl-bottom-right { transition: none; }
+}
+
+/* ── the label riding a bus ──────────────────────────────────────────────
+   MapLibre's own popup, restyled. No tip: a tip is coloured per anchor
+   direction and this popup moves with the bus, so the anchor flips as it
+   crosses the screen. An offset and no tail never points the wrong way. */
+.maplibregl-popup.bus-label { z-index: 9; }
+
+.maplibregl-popup.bus-label .maplibregl-popup-tip { display: none; }
+
+.maplibregl-popup.bus-label .maplibregl-popup-content {
+  padding: 7px 11px 8px;
+  border: 1px solid var(--route-line);
+  border-radius: 9px;
+  background: var(--slab);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  font-family: var(--mono);
+}
+
+/* Block, not grid on the content box: setDOMContent nests the label's own
+   div inside .maplibregl-popup-content, so a grid there has one child and
+   stacks nothing. */
+.maplibregl-popup.bus-label strong,
+.maplibregl-popup.bus-label span { display: block; }
+
+/* The count of seconds this fix has been showing. Tabular so the label does
+   not change width as it climbs through 9, 10, 100. */
+.maplibregl-popup.bus-label .tick {
+  color: var(--route);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.maplibregl-popup.bus-label strong {
+  color: var(--route);
+  font: 700 12px/1.3 var(--mono);
+  letter-spacing: 0.05em;
+}
+.maplibregl-popup.bus-label span {
+  margin-top: 2px;
+  color: var(--dim);
+  font: 10.5px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+}

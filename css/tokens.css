@@ -1,0 +1,51 @@
+:root {
+  --void:      #000000;
+  --rule:      #24262b;
+--dim:       #7c828c;
+  --amber:     #b7bdc7;
+--hot:       #ffffff;
+--ash:       #8b919b;
+/* The lockup's own orange — assets/logo-lockup.svg is the reference, and
+     every accent matches it or it is wrong. */
+--route:        #ff6b00;
+  --route-soft:   rgba(255, 107, 0, 0.13);
+  --route-line:   rgba(255, 107, 0, 0.42);
+
+  /* The system's own face, from the copy already on the device. It cannot be
+     self-hosted — Apple's licence forbids shipping SF as a webfont — and does
+     not need to be, which also means one fewer origin: an install that must
+     talk to nobody else was fetching type from a CDN on every cold load.
+
+     Off Apple hardware the stack falls through to whatever that system calls
+     its own. The variable's name is the intent, not a promise about glyphs.
+
+     "SF Pro Text" comes after the two keywords, so a machine with the font
+     installed still gets the system's own optical sizing. */
+  --sys:  -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+
+  /* Two names, one face. The display/text distinction used to be carried by two
+     families and is now carried by weight and tracking, so both resolve here —
+     the names stay because the call sites still say which role they want. */
+  --disp: var(--sys);
+  --mono: var(--sys);
+
+  --hud-lift:    18px;
+  --sheet-glide: 280ms cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* The wide panel's width. Named because the trip-ends card floats over the
+     map beside it and has to start where it stops. */
+  --console-w: clamp(400px, 32vw, 480px);
+
+  --hud-size:   44px;
+--hud-gap:     8px;
+  /* Round, like the mark a finger makes. The attribution button reads the
+     same token, so the whole cluster agrees. */
+  --hud-radius:  50%;
+--slab:     rgba(28, 29, 33, 0.94);
+  --slab-lit: rgba(40, 42, 48, 0.95);
+}
+
+@media (pointer: coarse) {
+  :root { --hud-size: 46px; }
+}

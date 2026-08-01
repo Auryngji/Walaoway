@@ -1,0 +1,69 @@
+* { box-sizing: border-box; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--void);
+  color: var(--amber);
+  font-family: var(--mono);
+
+  /* Every figure here is either a measurement about to be replaced by a slightly
+     different one, or a counter ticking once a second — and a proportional 1 is
+     narrower than an 8, so both jitter as they change. Free from a monospace
+     face; asked for from this one. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: var(--disp);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  background: rgba(0, 0, 0, 0.9);
+  border: 0;
+  padding: 11px 15px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+button:hover { color: var(--hot); background: rgba(255, 255, 255, 0.06); }
+button:focus-visible { outline: 1px solid var(--amber); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* The platform scrollbar is a pale slab with a track and end-caps — the
+   brightest thing on the panel, sitting next to 9px grey type. Thinned to a
+   rule-coloured thumb on no track, so the list ends where the list ends. */
+.scroller {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.scroller::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroller::-webkit-scrollbar-track { background: transparent; }
+
+.scroller::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: var(--rule);
+  background-clip: content-box;
+}
+.scroller::-webkit-scrollbar-thumb:hover {
+  background: var(--dim);
+  background-clip: content-box;
+}

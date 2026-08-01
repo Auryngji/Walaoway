@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 96" width="430" height="96" role="img" aria-label="Walaoway">
+  <title>Walaoway</title>
+  <!-- TODO: viewBox width 430 and x=122 were measured against a monospace
+       advance. The system face is narrower, so there is trailing space inside
+       the lockup. Not re-measured on a real screen. -->
+  <polyline points="16,32 34,72 52,36 70,72 88,32"
+            fill="none" stroke="#ff6b00" stroke-width="10"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="88" cy="32" r="11.5" fill="none" stroke="#ff6b00" stroke-width="2" opacity="0.35"/>
+  <text x="122" y="63"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="38" font-weight="600" letter-spacing="-0.5"
+        fill="#c9ced3">wala<tspan fill="#ff6b00">o</tspan>way</text>
+</svg>

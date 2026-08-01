@@ -1,0 +1,666 @@
+/* ── the floating head: the brand, and the one question the app asks ───
+   The container itself lets touches through; only the brand and the field
+   catch them, so the fade's tail is not a dead strip of map. */
+#top {
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 12;
+  width: var(--console-w);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  padding-left: calc(18px + env(safe-area-inset-left));
+  pointer-events: none;
+}
+#top .brand, #top .editor { pointer-events: auto; }
+
+.brand { margin: 0; }
+
+/* The lockup carries trailing space from its own viewBox, so it is sized by
+   height and left to be as wide as it is. The wordmark inside it stands at
+   two-fifths of the height, so these run bigger than an icon would: the
+   height that puts the wordmark at the ~17px every app's header title uses. */
+.brand .logo { height: 46px; width: auto; display: block; }
+
+/* A pill, like the mock: the field is the app's whole ask, and a pill is a
+   shape with nothing else to say. */
+#top .editor { min-height: 44px; border-radius: 999px; }
+
+#console {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: var(--console-w);
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 16, 19, 0.92);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border-right: 1px solid var(--rule);
+  z-index: 10;
+  padding-left: env(safe-area-inset-left);
+
+  /* Room for #top, which floats over this panel's own top on wide screens. */
+  padding-top: 112px;
+}
+
+#grip {
+  display: none;
+  width: 100%;
+  padding: 10px 0 8px;
+  background: none;
+  cursor: grab;
+}
+#grip:active { cursor: grabbing; }
+#grip span {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--dim);
+  transition: background 0.12s;
+}
+#grip:hover span, #grip:focus-visible span { background: var(--hot); }
+
+/* ── the editor: the bus-number filter ───────────────────────────────── */
+.editor {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--slab);
+  transition: border-color 0.12s, background 0.12s;
+}
+.editor:focus-within { border-color: var(--route-line); background: var(--slab-lit); }
+.editor .mag { width: 17px; height: 17px; color: var(--route); }
+
+.editor input {
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hot);
+  font: 12.5px/1.4 var(--mono);
+}
+.editor input::placeholder { color: var(--dim); opacity: 1; }
+
+/* The native cancel button is a fixed blue disc — the one colour this build
+   does not have. Chrome will not let it be recoloured: appearance:none removes
+   the control outright and neither a background image nor a mask paints it
+   back. So it goes, and .clear carries the glyph instead. */
+.editor input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Hidden by visibility rather than display, so the field does not resize
+   under the cursor the moment the first character lands. */
+.clear {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim);
+}
+.clear.off { visibility: hidden; }
+.clear svg { width: 12px; height: 12px; display: block; }
+.clear:hover, .clear:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--hot);
+}
+
+#status {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ash);
+  border-top: 1px solid var(--rule);
+}
+#status .ico {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--route);
+  margin-top: 2.5px;
+}
+
+/* ── the open route's panel ──────────────────────────────────────────────
+   The list gives way to the route: its coming stops with a wait each, the
+   full stop list behind See all, and the pill that turns it around. Which
+   half is up is .route-open on #console, written by js/ui/transit.js. */
+#route-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px 10px;
+}
+#route-panel[hidden] { display: none; }
+
+#console.route-open #bus-head,
+#console.route-open #bus-list,
+#console.route-open #bus-note,
+#console.route-open #status { display: none; }
+
+#panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 8px 2px 6px;
+}
+#panel-head h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--hot);
+}
+
+/* Said once above the stops when the times below are the timetable's. */
+#panel-note {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 2px 8px;
+  color: var(--ash);
+  font: 11px/1.4 var(--mono);
+}
+#panel-note[hidden] { display: none; }
+
+#panel-stops {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The collapsed rows: bigger type than the See-all list, a wait on the
+   right, and a dashed thread — the mock's rail. */
+.fleet.next-stops { padding: 0 2px 6px; }
+.fleet.next-stops .stop {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px 8px 12px 2px;
+}
+.fleet.next-stops .stop::before,
+.fleet.next-stops .bus::before {
+  left: 12px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--rule) 0 4px, transparent 4px 8px);
+}
+.fleet.next-stops .pip { width: 9px; height: 9px; }
+.fleet.next-stops .stop-name { font-size: 13px; }
+
+/* The row a bus is actually coming to reads first: white where the rest are
+   grey, the way the design has it. */
+.fleet.next-stops .stop.next .stop-name { color: var(--hot); font-weight: 600; }
+.fleet.next-stops .stop.next .pip {
+  background: var(--route);
+  border-color: var(--route);
+  box-shadow: 0 0 0 3px var(--route-soft);
+}
+.fleet .eta {
+  color: var(--dim);
+  font: 11.5px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.fleet .eta.soon { color: var(--route); font-weight: 700; font-size: 12.5px; }
+/* The timetable standing in for a bus. Not the route's orange, which is kept
+   for buses actually on the road, and slanted so the two promises cannot be
+   mistaken for each other even where a stop is the next one. */
+.fleet .eta.scheduled { color: var(--ash); font-style: italic; font-weight: 400; }
+
+/* Both ends of the trip, and the swap between them. The names never trade
+   places: each terminus keeps its side, and the route's colour moves to
+   whichever one this way is heading for — see renderPanel in
+   js/ui/transit.js. */
+#way-pill {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 4px;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--slab);
+  font-family: var(--mono);
+  cursor: pointer;
+}
+#way-pill[hidden] { display: none; }
+#way-pill:hover, #way-pill:focus-visible { border-color: var(--route-line); background: var(--slab-lit); }
+#way-pill svg { width: 17px; height: 17px; flex: none; color: var(--dim); }
+#way-from, #way-to {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--hot);
+  font-size: 12.5px;
+}
+#way-from { text-align: left; }
+#way-to { text-align: right; }
+#way-from.on, #way-to.on { color: var(--route); font-weight: 600; }
+
+@media (max-width: 700px) {
+  #console {
+    /* Where the header's ground ends: its safe-area padding plus brand,
+       search bar and gaps, less the fade's see-through tail. The sheet's
+       ceiling in every mode — it never rides over the search. */
+    --head-dock: calc(env(safe-area-inset-top, 0px) + 122px);
+
+    top: auto; right: 0; bottom: 0;
+    width: auto;
+    /* Capped below the header, so a fully lifted sheet stops under the
+       search bar instead of swallowing it — the one control that must stay
+       reachable is the one that asks the next question.
+
+       A cap rather than a padding, or every other detent gains dead space. */
+    max-height: calc(100vh - var(--head-dock));
+    max-height: calc(100dvh - var(--head-dock));
+    border-right: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 18px 18px 0 0;
+    overflow: hidden;
+    background: rgba(17, 18, 22, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: 0;
+    transition: transform var(--sheet-glide);
+    will-change: transform;
+    touch-action: none;
+  }
+
+  #grip { display: block; }
+
+  /* The floating head takes the full width, and its ground is a fade: solid
+     behind the brand, letting go through the search bar, gone a little past
+     it — the map surfaces through the head rather than being cut off by it.
+     Below the sheet in stacking, so a lifted sheet slides over it. */
+  #top {
+    right: 0;
+    width: auto;
+    z-index: 9;
+    gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 30px;
+    background: linear-gradient(to bottom,
+      rgba(15, 16, 19, 0.96) 0%,
+      rgba(15, 16, 19, 0.93) 38%,
+      rgba(15, 16, 19, 0.55) 72%,
+      rgba(15, 16, 19, 0) 100%);
+  }
+  .brand .logo { height: 42px; }
+
+  #console { padding-top: 0; }
+
+  #grip, #bus-head, #status { flex: 0 0 auto; }
+
+  /* At peek the sheet shows the head and little else, and in the DOM the status
+     line sits under the list — so on a phone every word it ever said landed
+     below the fold. Order lifts it to just beneath the head, which is the one
+     place it is both inside peek and out of the way. The DOM is untouched, so
+     the wide layout keeps its own arrangement.
+
+     Peek is measured to the lowest of the heads and this line, so the two have
+     to agree — see peekBottom in js/ui/sheet.js. */
+  #grip, #bus-head { order: -2; }
+  #status { order: -1; }
+  /* With the status line, above the list: a sentence about which network
+     has no live data is no use under two hundred rows. */
+  #bus-note, #bus-stale { order: -1; border-top: 0; padding-top: 0; }
+
+  /* Centred in the strip the grip and the rule bound: the grip's own bottom
+     padding already stands above the title, so the head keeps almost none of
+     its own. The route panel's head gets the same nudge. */
+  #bus-head { padding: 2px 18px 10px; }
+  #panel-head { padding: 2px 2px 8px; }
+
+  /* #console takes touch-action: none so the sheet can be dragged, so anything
+     that scrolls inside it must opt back in or the drag handler swallows the
+     gesture.
+
+     Marked .scroller rather than listed by id, because js/ui/sheet.js has to
+     name the same regions and a list kept in two files drifts — it did, on an
+     id that was not the id of anything, and every flick dragged the sheet.
+
+     The selector carries #console so it outweighs the plain-id rules above. */
+  #console .scroller {
+    flex: 0 1 auto;
+    min-height: 0;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  .sheet-placing #console { transition: none; }
+
+  /* While a search is being answered, and while a route is open, the sheet
+     holds one size: the panel is otherwise as tall as its content, and
+     content that changes — results thinning as you type, a direction with a
+     different stop count, a poll moving the buses — would move the sheet
+     under the reader's thumb. The search list takes the slack. */
+  #console.route-open {
+    height: calc(100vh - var(--head-dock));
+    height: calc(100dvh - var(--head-dock));
+  }
+
+  /* A search docks under the header instead of standing on the bottom edge:
+     the keyboard covers the bottom half of the screen, which is exactly
+     where a bottom-anchored sheet lives, and results nobody can see are no
+     results. Top-anchored, the matching routes hold the strip between the
+     search bar and the keyboard. The 122px is #top's height less its fade
+     tail. */
+  #console.searching {
+    top: var(--head-dock);
+    height: auto;
+  }
+  #console.searching #bus-list { flex: 1 1 auto; }
+
+  /* The route panel is cut to the sheet's visible strip, so the direction
+     pill sits pinned at the bottom of what is on screen — at every detent
+     and through a drag — and the stop list scrolls in whatever is left
+     between the head and the pill. The 26px is the grip above the panel. */
+  #console.route-open #route-panel {
+    flex: none;
+    height: calc(var(--sheet-visible, 100dvh) - 26px - env(safe-area-inset-bottom, 0px));
+  }
+  #console.route-open #bus-credit { display: none; }
+}
+
+/* ── live buses ─────────────────────────────────────────────────────── */
+/* The list's own header row, held to the same shape as #panel-head: the
+   place as the title, the other network as the one action beside it. */
+#bus-head {
+  flex: 0 0 auto;
+  padding: 12px 18px 6px;
+}
+
+#bus-where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+#bus-place {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--hot);
+}
+#bus-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px 6px 8px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--route);
+  font: 600 12px/1 var(--disp);
+}
+#bus-change[hidden] { display: none; }
+
+/* Sized off the label rather than in pixels, so the chevron keeps its
+   relationship to the word beside it if the type ever moves. Width and height
+   are given separately and in the viewBox's own ratio: a chevron is taller than
+   it is wide, and a square box would letterbox it into a gap. */
+#bus-change svg {
+  width: 0.82em;
+  height: 1.05em;
+  flex: none;
+}
+#bus-change:hover, #bus-change:focus-visible { background: var(--route-soft); }
+
+#bus-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 10px 6px;
+  scrollbar-width: thin;
+}
+#bus-list::-webkit-scrollbar { width: 4px; }
+#bus-list::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.bus-route + .bus-route { margin-top: 2px; }
+
+.bus-row {
+  display: grid;
+  grid-template-columns: minmax(50px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.bus-row:hover { background: var(--slab-lit); }
+.bus-row:focus-visible { outline: 1px solid var(--amber); outline-offset: -2px; }
+
+/* The number on the front of the bus. It is the whole of what most riders
+   know a route by, so it gets the weight and the box, and the long name — a
+   corridor description that runs to sixty characters — gets what is left.
+   Sized to the stop list's own scale, so the two reads as one family. */
+.bus-row .code {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--amber);
+  font: 700 12.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.bus-row .named { min-width: 0; }
+.bus-row .name {
+  display: block;
+  overflow: hidden;
+  color: var(--amber);
+  font: 12.5px/1.4 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bus-row:hover .name { color: var(--hot); }
+
+.bus-row .live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--route);
+  font: 600 12.5px/1 var(--mono);
+}
+.bus-row .live.none { color: var(--dim); opacity: 0.55; }
+
+/* One dot, breathing. It is the only thing in the panel that says the numbers
+   beside it are being refreshed rather than sitting where a fetch left them. */
+.bus-row .pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--route);
+  animation: bus-pulse 2.4s ease-in-out infinite;
+}
+@keyframes bus-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bus-row .pulse { animation: none; }
+}
+
+.fleet {
+  display: grid;
+  gap: 1px;
+  padding: 0 10px 8px 12px;
+}
+.fleet .plate {
+  overflow: hidden;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fleet.empty {
+  margin: 0;
+  padding: 2px 12px 10px;
+  color: var(--dim);
+  font: 10px/1.4 var(--mono);
+}
+
+.bus-empty {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--dim);
+  font: 10.5px/1.5 var(--mono);
+}
+
+#bus-note {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 18px;
+  border-top: 1px solid var(--rule);
+  color: var(--amber);
+  font: 10.5px/1.4 var(--mono);
+}
+#bus-note[hidden] { display: none; }
+
+/* How old the picture is. Lighter than the note above it: this one is about
+   the reader's own connection as often as it is about the feed. */
+#bus-stale {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 18px;
+  border-top: 1px solid var(--rule);
+  color: var(--amber);
+  font: 10.5px/1.4 var(--mono);
+}
+#bus-stale[hidden] { display: none; }
+
+#bus-credit {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 18px 12px;
+  color: var(--dim);
+  font: 9px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+#bus-credit a { color: var(--ash); }
+
+/* The stop list. A thread runs down the pips so it reads as one line of
+   travel rather than a stack of names. */
+.fleet .stop,
+.fleet .bus {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 4px;
+  color: var(--dim);
+  font: 10px/1.3 var(--mono);
+}
+
+/* A stop row is a button — pressing it flies the map down onto the stop — so
+   the global button skin has to come back off. The background above all: it
+   defaults to opaque black, and the rail that links one stop to the next runs
+   behind these rows. */
+.fleet .stop {
+  width: 100%;
+  background: transparent;
+  border-radius: 4px;
+  text-align: left;
+}
+.fleet .stop:hover { background: var(--slab-lit); }
+.fleet .stop:hover .stop-name { color: var(--hot); }
+.fleet .stop::before,
+.fleet .bus::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+.fleet > :first-child::before { top: 50%; }
+.fleet > :last-child::before { bottom: 50%; }
+
+.fleet .pip {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+  /* The sheet's own dark, so the ring reads as a hole in the rail. */
+  background: #14151a;
+}
+.fleet .stop-name {
+  overflow: hidden;
+  color: var(--amber);
+  font: 11.5px/1.35 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The stop tapped on the map, answered here. Still a hollow pip: a ring is a
+   stop and a filled dot is a bus, so filling this one in to mean "chosen" would
+   say the other thing. The colour and halo change instead — the same move the
+   map makes to the same mark at the same moment. */
+.fleet .stop.on,
+.fleet .stop.on:hover {
+  background: var(--route-soft);
+}
+.fleet .stop.on .pip {
+  border-color: var(--route);
+  box-shadow: 0 0 0 3px var(--route-soft);
+}
+.fleet .stop.on .stop-name,
+.fleet .stop.on:hover .stop-name { color: var(--route); }
+
+/* The bus itself, standing between the stop it has passed and the next. */
+.fleet .here {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--route);
+  box-shadow: 0 0 0 3px var(--route-soft);
+}
+.fleet .bus-named { min-width: 0; }
+.fleet .plate {
+  color: var(--route);
+  font: 700 11.5px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+}
+.fleet .speed {
+  margin-left: 8px;
+  color: var(--dim);
+  font: 10px/1.3 var(--mono);
+}
+.fleet .seen {
+  min-width: 3.2em;
+  color: var(--dim);
+  font: 9.5px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

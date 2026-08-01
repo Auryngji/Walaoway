@@ -1,0 +1,12 @@
+# The deploy scripts run inside Linux containers. A Windows checkout that
+# converted them to CRLF would produce `bash\r: no such file or directory`,
+# which is a confusing way to learn about line endings.
+* text=auto eol=lf
+
+*.sh            text eol=lf
+deploy/Caddyfile text eol=lf
+*.yml           text eol=lf
+
+# vendor/ is upstream MapLibre, unmodified. Keep it out of diffs and out of
+# the language statistics, and never rewrite its bytes.
+vendor/**       -text -diff linguist-vendored

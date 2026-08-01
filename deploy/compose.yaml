@@ -1,0 +1,76 @@
+name: walaoway
+
+# Every container keeps at most 50 MB of logs.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  web:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../index.html:/srv/app/index.html:ro
+      - ../privacy.html:/srv/app/privacy.html:ro
+      - ../js:/srv/app/js:ro
+      - ../css:/srv/app/css:ro
+      - ../assets:/srv/app/assets:ro
+      - ../vendor:/srv/app/vendor:ro
+      - ./data/current/basemap:/srv/data/basemap:ro
+      # What the worker publishes for the phones, served at /data/v1/.
+      - ./data/worker/public:/srv/public:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      tiles:
+        condition: service_healthy
+
+  # The only thing that talks to data.gov.my. It polls the live feeds and
+  # timetables inside the upstream limit of four requests a minute, learns
+  # travel times, predicts arrivals and writes the small files the phones
+  # read. See worker/README.md.
+  worker:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    logging: *logging
+    working_dir: /app
+    command: python -m worker
+    stop_grace_period: 30s
+    environment:
+      WALAOWAY_CONFIG: /app/config/walaoway.json
+      WALAOWAY_DATA_DIR: /data
+      WALAOWAY_HEARTBEAT_URL: ${WALAOWAY_HEARTBEAT_URL:-}
+      WALAOWAY_BACKUP_COMMAND: ${WALAOWAY_BACKUP_COMMAND:-}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ../worker:/app/worker:ro
+      - ../config:/app/config:ro
+      - ./data/worker:/data
+      # The old recorder's files, read once by `python -m worker.migrate`.
+      - ./data/predict:/recorder:ro
+
+  tiles:
+    image: protomaps/go-pmtiles:v1.31.2
+    restart: unless-stopped
+    logging: *logging
+    command: serve /data --port=8080
+    volumes:
+      - ./data/current/basemap:/data:ro
+    healthcheck:
+      test: ["CMD", "/go-pmtiles", "show", "/data/tiles.pmtiles"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  caddy_data:
+  caddy_config:

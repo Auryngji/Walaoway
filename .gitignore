@@ -1,0 +1,39 @@
+# Nothing here is installed and nothing is built, so this file is short on
+# purpose. It covers what the deploy step writes and what editors leave behind.
+
+# deploy/build.sh output: the OSM extract, both routing graphs, the tiles and
+# the signal file. Tens of gigabytes for a country-sized region.
+build/
+data/
+deploy/build-data.log
+
+# Recorder files copied off the server for the SQLite migration. They are
+# the server's data, not the project's, and are archived there.
+migration/
+
+# Operator secrets and per-install pins (deploy/README.md).
+.env
+*.env
+!.env.example
+!deploy/images.env
+
+# Only ever created by accident here — this project has no dependencies.
+node_modules/
+
+# Deployment verification uses Python's standard library.
+__pycache__/
+*.pyc
+
+# test/bench/run.py generates its own five-megabyte GTFS archive on first run.
+# A synthetic feed at the right scale measures what a real one does, so the
+# bytes are rebuilt rather than carried.
+test/bench/feed/
+
+# OS and editor cruft.
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/

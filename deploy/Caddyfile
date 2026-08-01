@@ -1,0 +1,56 @@
+{
+	admin off
+}
+
+{$SITE_ADDRESS:http://localhost} {
+	encode zstd gzip
+
+	# The usual hardening for a public site. Location is allowed for this
+	# origin only (the crosshair button). No Content-Security-Policy yet:
+	# MapLibre starts its workers from blob: URLs, and a policy has to be
+	# written and tried against that rather than guessed.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+		-Server
+	}
+
+	handle_path /basemap/tiles/* {
+		rewrite * /tiles{uri}
+		reverse_proxy tiles:8080
+	}
+
+	handle /basemap/* {
+		root * /srv/data
+		file_server
+	}
+
+	# The worker's files. Live ones are rewritten after every poll, so a
+	# phone or a cache may hold them for 15 seconds and serve the old copy
+	# for 30 more while it fetches the new one. A line and its stops are
+	# named by their content's hash and never change: cached for a year.
+	# regions.json changes when a timetable does, about daily.
+	handle_path /data/* {
+		root * /srv/public
+		@geometry path /v1/static/*
+		header @geometry Cache-Control "public, max-age=31536000, immutable"
+		@layout path /v1/regions.json
+		header @layout Cache-Control "public, max-age=300"
+		@live not path /v1/static/* /v1/regions.json
+		header @live Cache-Control "public, max-age=15, stale-while-revalidate=30"
+		file_server
+	}
+
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		# Revalidate on every load: the app's files are small, a 304 is
+		# cheap, and a browser quietly running last week's modules cost an
+		# afternoon of "why do I still see the old design".
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

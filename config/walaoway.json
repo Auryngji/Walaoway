@@ -1,0 +1,114 @@
+{
+  "timezone_offset_hours": 8,
+
+  "attribution": "Data: Prasarana via data.gov.my (CC BY 4.0)",
+
+  "feeds": {
+    "rapid-bus-kl": {
+      "name": "Rapid KL",
+      "adapter": "datagovmy_gtfsr",
+      "enabled": true,
+      "realtime_url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana/?category=rapid-bus-kl",
+      "static_url": "https://api.data.gov.my/gtfs-static/prasarana/?category=rapid-bus-kl",
+      "speed_unit": "kmh"
+    },
+    "rapid-bus-mrtfeeder": {
+      "name": "MRT feeder",
+      "adapter": "datagovmy_gtfsr",
+      "enabled": true,
+      "realtime_url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana/?category=rapid-bus-mrtfeeder",
+      "static_url": "https://api.data.gov.my/gtfs-static/prasarana/?category=rapid-bus-mrtfeeder",
+      "speed_unit": "kmh"
+    },
+    "rapid-bus-penang": {
+      "name": "Rapid Penang",
+      "adapter": "datagovmy_gtfsr",
+      "enabled": true,
+      "realtime_url": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana/?category=rapid-bus-penang",
+      "static_url": "https://api.data.gov.my/gtfs-static/prasarana/?category=rapid-bus-penang",
+      "speed_unit": "kmh"
+    }
+  },
+
+  "regions": [
+    {
+      "id": "klang-valley",
+      "name": "Klang Valley",
+      "feeds": ["rapid-bus-kl", "rapid-bus-mrtfeeder"],
+      "bounds": [101.36, 2.70, 101.93, 3.39]
+    },
+    {
+      "id": "penang",
+      "name": "Penang",
+      "feeds": ["rapid-bus-penang"],
+      "bounds": [100.14, 5.07, 100.60, 5.69]
+    }
+  ],
+
+  "polling": {
+    "rate_limit_per_minute": 4,
+    "burst": 1,
+    "interval_s": 60,
+    "down_interval_s": 180,
+    "off_hours_interval_s": 180,
+    "retry_backoff_s": [5, 10, 20],
+    "throttled_backoff_s": 60,
+    "throttled_backoff_max_s": 600,
+    "unchanged_recheck_s": 8,
+    "unchanged_rechecks_per_cycle": 1,
+    "empty_polls_before_down": 4,
+    "failing_down_after_s": 180,
+    "stale_after_s": 180,
+    "request_timeout_s": 30,
+    "static_timeout_s": 120,
+    "static_refresh_at": "04:00",
+    "static_retry_s": 1800,
+    "user_agent": "walaoway-worker"
+  },
+
+  "service_hours": {
+    "default_start": "06:00",
+    "default_end": "23:30",
+    "margin_min": 15
+  },
+
+  "vehicles": {
+    "fade_half_life_s": 10,
+    "fade_floor": 0.25,
+    "hide_after_s": 600,
+    "future_tolerance_s": 60,
+    "bounds_margin_deg": 0.2,
+    "max_speed_kmh": 120,
+    "off_route_m": 60
+  },
+
+  "prediction": {
+    "fallback_speed_kmh": 19,
+    "speed_source": "reported",
+    "min_plausible_speed_kmh": 4,
+    "max_eta_min": 25,
+    "min_samples": 3
+  },
+
+  "learning": {
+    "reset_gap_s": 600,
+    "backwards_tolerance_m": 30,
+    "min_seconds": 5,
+    "max_seconds": 3600,
+    "min_speed_kmh": 2,
+    "max_speed_kmh": 90,
+    "max_dwell_s": 300,
+    "samples_per_bucket": 50,
+    "window_days": 120,
+    "outlier_min_samples": 8,
+    "outlier_mads": 3,
+    "sample_retention_days": 180,
+    "samples_kept_per_bucket": 100
+  },
+
+  "storage": {
+    "raw_retention_days": 60,
+    "nightly_at": "03:30",
+    "backups_kept": 14
+  }
+}

@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The matrix exists because contributors do not run the OS the author runs.
+  # 18.8.0 is the floor `engines.node` declares; if this job goes red on
+  # 18.8.0 alone, either raise it or stop using the newer API.
+  test:
+    name: node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['18.8.0', '20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # No install step. This project has no dependencies, and a `npm ci` here
+      # would quietly legitimise adding one.
+      - run: node --version
+      - run: npm test
+
+  # The worker's own suite. 3.12 is what deploy/ runs; the newer one is there
+  # so a deprecation lands here before it lands on the server.
+  worker:
+    name: worker on python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # No install step, for the same reason as above: the worker uses the
+      # standard library only.
+      - run: python --version
+      - run: python -m unittest discover -s worker/tests -t . -v
+
+  # The deploy scripts are the part of this repo most likely to break on
+  # someone else's machine, and the part least likely to be exercised before
+  # merge. shellcheck is preinstalled on the ubuntu runner.
+  shellcheck:
+    name: shellcheck deploy scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x deploy/*.sh
+
+  # Dependency conservatism, enforced rather than promised. Both checks fail
+  # on the thing they name, so a PR that adds a package or a CDN tag has to
+  # argue for it in review instead of slipping through.
+  no-dependencies:
+    name: no dependencies, no CDNs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: package.json declares no dependencies
+        run: |
+          node -e '
+            const pkg = require("./package.json");
+            for (const field of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+              const found = Object.keys(pkg[field] ?? {});
+              if (found.length) {
+                console.error(`package.json has ${field}: ${found.join(", ")}`);
+                console.error("Adding a dependency is a discussion, not a commit — see the README.");
+                process.exit(1);
+              }
+            }
+            console.log("no dependencies declared");
+          '
+      - name: no lockfile crept in
+        run: |
+          for f in package-lock.json npm-shrinkwrap.json yarn.lock pnpm-lock.yaml bun.lockb; do
+            if [ -e "$f" ]; then echo "$f exists but this project installs nothing"; exit 1; fi
+          done
+          echo "no lockfile"
+      - name: nothing is fetched from a third-party origin
+        run: |
+          # index.html is in scope now. It was exempt while it linked Google
+          # Fonts; the type comes from the system instead, so the exemption
+          # has nothing left to cover and the check can hold the whole app.
+          #
+          # The font hosts are named explicitly so the gap that just closed
+          # cannot quietly reopen. What is deliberately NOT here is
+          # tiles.openfreemap.org and api.data.gov.my: those are the map and
+          # the buses, they are configured in js/config.js, and an install
+          # that wants neither points that file somewhere else.
+          if grep -rnE 'https?://(cdn|unpkg|jsdelivr|cdnjs|fonts\.(googleapis|gstatic))' \
+               js/ css/ index.html; then
+            echo "third-party asset reference found — vendor it or use the system's"
+            exit 1
+          fi
+          echo "nothing fetched from a third party"

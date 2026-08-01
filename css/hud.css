@@ -1,0 +1,42 @@
+#hud {
+  position: absolute;
+  bottom: calc(var(--sheet-visible, 0px) + var(--hud-lift)
+               + var(--hud-size) + var(--hud-gap));
+  right: calc(18px + env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: var(--hud-gap);
+  z-index: 10;
+}
+
+#hud button {
+  display: grid;
+  place-items: center;
+  width: var(--hud-size);
+  height: var(--hud-size);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--hud-radius);
+  background: var(--slab);
+  color: var(--amber);
+}
+#hud button:hover {
+  background: var(--slab-lit);
+  color: var(--hot);
+}
+
+@media (max-width: 700px) {
+  /* Both ids, or the rule loses: `#hud button` above outranks a bare
+     `#globe`, and this hide silently never applied. */
+  #hud #globe { display: none; }
+  #hud { transition: bottom var(--sheet-glide), opacity 160ms linear; }
+  .sheet-placing #hud { transition: opacity 160ms linear; }
+
+  #hud.tucked { opacity: 0; pointer-events: none; }
+}
+
+#hud svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}

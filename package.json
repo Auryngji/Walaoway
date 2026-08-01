@@ -1,0 +1,23 @@
+{
+  "name": "walaoway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A self-hosted live bus console: Prasarana's Rapid Bus fleets on a black globe, with the stops each route calls at.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/Auryngji/Walaoway#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Auryngji/Walaoway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Auryngji/Walaoway/issues"
+  },
+  "engines": {
+    "node": ">=18.8.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
+  }
+}
